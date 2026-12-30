@@ -1,0 +1,1434 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SILKYSINGZ GEOAI | Solar System & Global Seasons</title>
+
+<style>
+:root {
+  --winter:#55aaff;
+  --spring:#50d69a;
+  --summer:#ffdb55;
+  --autumn:#ed9953;
+  --bg:#080d18;
+  --panel:#101827;
+  --panel2:#131f31;
+  --border:rgba(255,255,255,.10);
+  --text:#edf4ff;
+  --muted:#91a1b8;
+  --red:#CE1126;
+  --blue:#0C1C8C;
+  --green:#3A7728;
+}
+
+*{box-sizing:border-box}
+
+html,body{
+  margin:0;width:100%;height:100%;
+  overflow:hidden;
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  color:var(--text);background:var(--bg)
+}
+
+button,input,select{font:inherit}
+button{cursor:pointer}
+
+.app{
+  height:100dvh;width:100%;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;padding:10px;overflow:hidden
+}
+
+.panel{
+  min-width:0;min-height:0;height:100%;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;overflow:hidden;
+  display:flex;flex-direction:column
+}
+
+.panel-heading{
+  padding:16px 17px 14px;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0
+}
+
+.panel-heading h2{margin:7px 0 3px;font-size:17px}
+.panel-heading p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+
+.brand{font-size:12px;font-weight:900;letter-spacing:1.3px}
+.brand span{color:#55aaff}
+
+.eyebrow{
+  color:#8ba4c5;font-size:10px;font-weight:800;
+  letter-spacing:2px;text-transform:uppercase
+}
+
+.panel-scroll{
+  flex:1;min-height:0;overflow-y:auto;
+  overflow-x:hidden;padding:16px;
+  scrollbar-width:thin;
+  scrollbar-color:#34445d transparent
+}
+
+.panel-scroll::-webkit-scrollbar{width:5px}
+.panel-scroll::-webkit-scrollbar-thumb{background:#34445d;border-radius:20px}
+
+.section{margin-bottom:22px}
+.section-title{
+  font-size:11px;text-transform:uppercase;
+  letter-spacing:1.2px;font-weight:800;
+  color:#a8bbd4;margin-bottom:12px
+}
+
+.control-label{
+  display:flex;justify-content:space-between;
+  gap:10px;font-size:11px;color:#aabbd0;
+  margin-bottom:7px
+}
+.control-label strong{color:white}
+
+.control{
+  width:100%;border:1px solid #2b3b53;
+  background:#0b1423;color:white;
+  border-radius:7px;padding:10px;
+  outline:none;font-size:12px
+}
+.control:focus{border-color:#55aaff}
+input[type=range]{width:100%;accent-color:#55aaff;cursor:pointer}
+
+.range-value{
+  display:flex;justify-content:space-between;
+  color:var(--muted);font-size:10px;margin-top:5px
+}
+
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.btn{
+  border:1px solid #34445c;color:white;
+  background:#1a2a40;padding:10px 8px;
+  border-radius:7px;font-size:11px;font-weight:700
+}
+.btn:hover{background:#263b57}
+.btn.primary{background:#1767a8;border-color:#258bd7}
+.btn.full{width:100%}
+
+.info-box{
+  padding:12px;background:#0c1727;
+  border:1px solid var(--border);
+  border-radius:9px;font-size:11px;
+  line-height:1.7;color:#a9bad0
+}
+.info-box strong{color:white}
+
+.flag{display:flex;height:5px;border-radius:10px;overflow:hidden;margin-top:12px}
+.flag i{flex:1}
+.flag i:nth-child(1){background:var(--red)}
+.flag i:nth-child(2),.flag i:nth-child(4){background:white}
+.flag i:nth-child(3){background:var(--blue)}
+.flag i:nth-child(5){background:var(--green)}
+
+.footer-note{
+  border-top:1px solid var(--border);
+  padding:12px 15px;color:#73869e;
+  font-size:9px;line-height:1.6;flex-shrink:0
+}
+.footer-note strong{color:#c3d1e4}
+
+/* SOLAR SYSTEM */
+
+.centre{
+  background:radial-gradient(ellipse at 50% 45%,
+  #182b47 0%,#0d1728 50%,#080d18 100%);
+  position:relative
+}
+
+.centre .panel-heading{background:rgba(8,14,25,.3)}
+
+.centre-content{
+  flex:1;min-height:0;overflow:hidden;
+  display:flex;flex-direction:column;padding:8px 10px 12px
+}
+
+.orbit-stage{
+  flex:1;min-height:260px;
+  position:relative;display:flex;
+  align-items:center;justify-content:center
+}
+
+#solarSvg{
+  width:100%;height:100%;
+  max-height:720px;overflow:visible
+}
+
+.orbit{
+  fill:none;stroke:rgba(147,179,218,.24);
+  stroke-width:1;stroke-dasharray:3 5
+}
+
+.sun-glow{fill:#ffcc51;opacity:.18}
+.sun-core{fill:url(#sunGradient);stroke:#ffefb0;stroke-width:1.5}
+
+.planet{
+  stroke:rgba(255,255,255,.55);
+  stroke-width:.8;
+  cursor:pointer
+}
+
+.planet-label{
+  fill:#e3edff;font-size:10px;
+  font-weight:700;text-anchor:middle
+}
+
+.planet-info-label{
+  fill:#9db1cc;font-size:8px;text-anchor:middle
+}
+
+.earth-axis{
+  stroke:#ffe28c;stroke-width:1.7;
+  stroke-linecap:round
+}
+
+.planet-ring{
+  fill:none;stroke:#d9bd8c;
+  stroke-width:3;opacity:.8
+}
+
+.planet-ring-back{
+  fill:none;stroke:#a78a69;
+  stroke-width:2;opacity:.55
+}
+
+.sun-label{
+  fill:#ffdf86;font-size:11px;
+  font-weight:900;text-anchor:middle
+}
+
+.orbit-caption{
+  position:absolute;bottom:2px;left:0;right:0;
+  text-align:center;color:#8196b2;
+  font-size:9px;pointer-events:none
+}
+
+.centre-status{
+  border-top:1px solid var(--border);
+  padding:10px 3px 0;flex-shrink:0
+}
+
+.current-season-display{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:10px;margin-bottom:10px
+}
+
+.current-season-display h3{margin:4px 0 0;font-size:20px}
+
+.season-symbol{
+  width:40px;height:40px;display:grid;
+  place-items:center;border-radius:12px;
+  font-size:22px;background:rgba(255,255,255,.07)
+}
+
+.status-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px
+}
+
+.status-card{
+  background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.07);
+  padding:8px;border-radius:8px;min-width:0
+}
+.status-card span{
+  color:var(--muted);font-size:9px;
+  display:block;margin-bottom:5px
+}
+.status-card strong{font-size:11px;overflow-wrap:anywhere}
+
+.progress-track{
+  height:5px;background:#28364b;
+  border-radius:20px;overflow:hidden;margin-top:7px
+}
+.progress-fill{
+  height:100%;width:0;background:#55aaff;
+  transition:width .2s
+}
+
+/* PLANET LIST */
+
+.planet-card{
+  background:#111e30;border:1px solid var(--border);
+  border-radius:9px;padding:11px;margin-bottom:8px;
+  display:grid;grid-template-columns:32px 1fr auto;
+  align-items:center;gap:9px
+}
+
+.planet-dot{
+  width:25px;height:25px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.25);
+  box-shadow:0 0 12px rgba(255,255,255,.1)
+}
+
+.planet-card h3{font-size:12px;margin:0 0 4px}
+.planet-card p{font-size:9px;color:#91a5bd;margin:0;line-height:1.5}
+.planet-card strong{font-size:10px;text-align:right;color:#dce8f7}
+
+.planet-card.active{border-color:#55aaff;background:#172b44}
+
+.kpi-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:8px;margin-bottom:15px
+}
+.kpi{
+  background:#0b1524;border:1px solid var(--border);
+  border-radius:9px;padding:12px
+}
+.kpi span{
+  display:block;color:var(--muted);
+  font-size:9px;margin-bottom:6px
+}
+.kpi strong{font-size:17px}
+
+.season-card{
+  border:1px solid var(--border);
+  background:#111e30;border-radius:10px;
+  padding:12px;margin-bottom:9px;
+  position:relative
+}
+.season-card.active{background:#18263b;border-color:#d0e5ff}
+.season-card h3{font-size:13px;margin:0}
+.season-card p{font-size:10px;color:#9fb1c8;line-height:1.55;margin:7px 0}
+.season-card .period{font-size:10px;color:#dce8f7}
+.spring{border-left:3px solid var(--spring)}
+.summer{border-left:3px solid var(--summer)}
+.autumn{border-left:3px solid var(--autumn)}
+.winter{border-left:3px solid var(--winter)}
+
+.event-row{
+  display:flex;justify-content:space-between;
+  gap:10px;padding:10px 0;
+  border-bottom:1px solid var(--border);font-size:10px
+}
+.event-row span{color:#b8c8dc}
+.event-row strong{color:white;text-align:right}
+
+.small-note{color:#7f93ad;font-size:9px;line-height:1.7}
+
+@media(max-width:950px){
+  html,body{overflow:auto}
+  .app{
+    min-width:1050px;height:100dvh;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    overflow-x:auto
+  }
+}
+@media(max-height:650px){
+  .panel-heading{padding:10px 13px}
+  .panel-scroll{padding:12px}
+  .centre-content{padding:4px 8px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- PANEL 1: CONTROLS -->
+
+<section class="panel">
+
+<div class="panel-heading">
+  <div class="brand">SILKYSINGZ <span>GEOAI</span></div>
+  <h2>Solar System Controls</h2>
+  <p>Explore all eight planets, orbital motion and Earth's seasons.</p>
+  <div class="flag"><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+
+<div class="panel-scroll">
+
+<div class="section">
+  <div class="section-title">Simulation date</div>
+
+  <label class="control-label">
+    <span>Select date</span><strong id="dateLabel"></strong>
+  </label>
+  <input class="control" type="date" id="dateInput">
+
+  <div style="height:14px"></div>
+
+  <label class="control-label">
+    <span>Day of year</span><strong id="dayLabel"></strong>
+  </label>
+  <input type="range" id="daySlider" min="1" max="366" value="1">
+  <div class="range-value"><span>1 January</span><span>31 December</span></div>
+</div>
+
+<div class="section">
+  <div class="section-title">Hemisphere and location</div>
+
+  <label class="control-label"><span>Reference hemisphere</span></label>
+  <select class="control" id="hemisphereSelect">
+    <option value="north">Northern Hemisphere</option>
+    <option value="south">Southern Hemisphere</option>
+  </select>
+
+  <div style="height:12px"></div>
+
+  <label class="control-label"><span>Reference location</span></label>
+  <select class="control" id="locationSelect">
+    <option value="world">Global overview</option>
+    <option value="gambia">The Gambia</option>
+    <option value="london">London, United Kingdom</option>
+    <option value="newyork">New York, United States</option>
+    <option value="tokyo">Tokyo, Japan</option>
+    <option value="cairo">Cairo, Egypt</option>
+    <option value="sydney">Sydney, Australia</option>
+    <option value="capetown">Cape Town, South Africa</option>
+    <option value="buenosaires">Buenos Aires, Argentina</option>
+    <option value="singapore">Singapore</option>
+  </select>
+
+  <div class="info-box" style="margin-top:10px">
+    <strong id="locationName">Global overview</strong>
+    <div id="locationDetails">Worldwide seasonal comparison.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Animation controls</div>
+
+  <div class="btn-row">
+    <button class="btn primary" id="playBtn">▶ Play</button>
+    <button class="btn" id="pauseBtn">Ⅱ Pause</button>
+  </div>
+
+  <div style="height:9px"></div>
+  <button class="btn full" id="resetBtn">↺ Reset to Today</button>
+
+  <div style="height:14px"></div>
+
+  <label class="control-label">
+    <span>Animation speed</span><strong id="speedLabel">1 day / second</strong>
+  </label>
+  <input type="range" id="speedSlider" min="1" max="30" value="1">
+  <div class="range-value"><span>Slow</span><span>Fast</span></div>
+</div>
+
+<div class="section">
+  <div class="section-title">Season navigation</div>
+  <div class="btn-row">
+    <button class="btn" data-date="spring">🌱 Spring</button>
+    <button class="btn" data-date="summer">☀ Summer</button>
+    <button class="btn" data-date="autumn">🍂 Autumn</button>
+    <button class="btn" data-date="winter">❄ Winter</button>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Solar system information</div>
+  <div class="info-box">
+    <strong>Our Solar System</strong><br>
+    The Solar System consists of the Sun, eight recognised planets, dwarf planets, moons, asteroids, comets and other small bodies.
+    <br><br>
+    <strong>Central star:</strong> Sun<br>
+    <strong>Known planets:</strong> 8<br>
+    <strong>Earth's axial tilt:</strong> 23.44°<br>
+    <strong>Earth's orbital period:</strong> approximately 365.2422 days.
+  </div>
+</div>
+
+</div>
+
+<div class="footer-note">
+  <strong>Produced by Ansu Singhateh</strong><br>
+  GIS Analyst | GIS / Cartography Unit<br>
+  Gambia Bureau of Statistics
+</div>
+</section>
+
+
+<!-- PANEL 2: SOLAR SYSTEM -->
+
+<section class="panel centre">
+
+<div class="panel-heading">
+  <div class="eyebrow">Astronomical visualisation</div>
+  <h2>Complete Solar System</h2>
+  <p>The Sun and eight planets • Orbital revolution • Earth seasons</p>
+</div>
+
+<div class="centre-content">
+
+<div class="orbit-stage">
+
+<svg id="solarSvg" viewBox="0 0 800 650"
+     role="img" aria-label="Schematic of the Sun and eight planets">
+
+<defs>
+  <radialGradient id="sunGradient">
+    <stop offset="0%" stop-color="#fffbd2"/>
+    <stop offset="50%" stop-color="#ffdb72"/>
+    <stop offset="100%" stop-color="#ff8b20"/>
+  </radialGradient>
+
+  <radialGradient id="mercuryGradient">
+    <stop offset="0%" stop-color="#d9d0c5"/>
+    <stop offset="100%" stop-color="#68646a"/>
+  </radialGradient>
+
+  <radialGradient id="venusGradient">
+    <stop offset="0%" stop-color="#ffe2a4"/>
+    <stop offset="100%" stop-color="#b77b3c"/>
+  </radialGradient>
+
+  <radialGradient id="earthGradient">
+    <stop offset="0%" stop-color="#7ee1ff"/>
+    <stop offset="65%" stop-color="#1677ba"/>
+    <stop offset="100%" stop-color="#08244c"/>
+  </radialGradient>
+
+  <radialGradient id="marsGradient">
+    <stop offset="0%" stop-color="#ffb18a"/>
+    <stop offset="100%" stop-color="#a3422c"/>
+  </radialGradient>
+
+  <radialGradient id="jupiterGradient">
+    <stop offset="0%" stop-color="#f7dfb9"/>
+    <stop offset="100%" stop-color="#a87953"/>
+  </radialGradient>
+
+  <radialGradient id="saturnGradient">
+    <stop offset="0%" stop-color="#f8e5b4"/>
+    <stop offset="100%" stop-color="#b28b57"/>
+  </radialGradient>
+
+  <radialGradient id="uranusGradient">
+    <stop offset="0%" stop-color="#b9ffff"/>
+    <stop offset="100%" stop-color="#53aebc"/>
+  </radialGradient>
+
+  <radialGradient id="neptuneGradient">
+    <stop offset="0%" stop-color="#78aaff"/>
+    <stop offset="100%" stop-color="#173fbd"/>
+  </radialGradient>
+
+  <filter id="glow">
+    <feGaussianBlur stdDeviation="10"/>
+  </filter>
+</defs>
+
+<!-- Orbit paths -->
+<g id="orbitPaths"></g>
+
+<!-- Sun -->
+<circle cx="400" cy="325" r="37" fill="#ffcc51"
+        opacity=".16" filter="url(#glow)"/>
+<circle cx="400" cy="325" r="19" fill="url(#sunGradient)"
+        class="sun-core"/>
+<text class="sun-label" x="400" y="362">SUN</text>
+
+<!-- Dynamic planets -->
+<g id="planetLayer"></g>
+
+</svg>
+
+<div class="orbit-caption">
+  Solar System schematic • Orbital distances and planetary sizes not to scale
+</div>
+</div>
+
+<div class="centre-status">
+
+<div class="current-season-display">
+  <div>
+    <div class="eyebrow" id="hemisphereLabel">NORTHERN HEMISPHERE</div>
+    <h3 id="mainSeason">Season</h3>
+  </div>
+  <div class="season-symbol" id="seasonSymbol">🌱</div>
+</div>
+
+<div class="status-grid">
+  <div class="status-card">
+    <span>SIMULATION DATE</span>
+    <strong id="centreDate">--</strong>
+  </div>
+  <div class="status-card">
+    <span>DAY OF YEAR</span>
+    <strong id="centreDay">--</strong>
+  </div>
+  <div class="status-card">
+    <span>AXIAL TILT</span>
+    <strong>23.44°</strong>
+  </div>
+</div>
+
+<div style="margin-top:12px">
+  <div class="control-label">
+    <span>Seasonal progression</span>
+    <strong id="progressLabel">0%</strong>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="seasonProgress"></div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<div class="footer-note">
+  <strong>Solar System astronomical simulation</strong><br>
+  Sun • Mercury • Venus • Earth • Mars • Jupiter • Saturn • Uranus • Neptune
+</div>
+</section>
+
+
+<!-- PANEL 3: ANALYTICS -->
+
+<section class="panel">
+
+<div class="panel-heading">
+  <div class="eyebrow">Global astronomical intelligence</div>
+  <h2>Planetary & Seasonal Analytics</h2>
+  <p>Planetary characteristics, orbital periods and seasonal comparisons.</p>
+</div>
+
+<div class="panel-scroll">
+
+<div class="section">
+  <div class="section-title">Solar System overview</div>
+
+  <div class="kpi-grid">
+    <div class="kpi"><span>PLANETS</span><strong>8</strong></div>
+    <div class="kpi"><span>CENTRAL STAR</span><strong>1 Sun</strong></div>
+    <div class="kpi"><span>EARTH YEAR</span><strong>365.24 d</strong></div>
+    <div class="kpi"><span>AXIAL TILT</span><strong>23.44°</strong></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">The eight planets</div>
+  <div id="planetCards"></div>
+</div>
+
+<div class="section">
+  <div class="section-title">Northern Hemisphere seasons</div>
+
+  <div id="northSeasonCards">
+    <div class="season-card spring" data-season="spring">
+      <h3>🌱 Spring</h3>
+      <p>Increasing daylight, rising temperatures and renewed plant growth across many temperate regions.</p>
+      <div class="period">Approximately 20 March – 21 June</div>
+    </div>
+
+    <div class="season-card summer" data-season="summer">
+      <h3>☀ Summer</h3>
+      <p>Longer daylight hours and generally warmer conditions in many temperate regions.</p>
+      <div class="period">Approximately 21 June – 22 September</div>
+    </div>
+
+    <div class="season-card autumn" data-season="autumn">
+      <h3>🍂 Autumn</h3>
+      <p>Daylight decreases, temperatures often fall and deciduous trees change colour in many regions.</p>
+      <div class="period">Approximately 22 September – 21 December</div>
+    </div>
+
+    <div class="season-card winter" data-season="winter">
+      <h3>❄ Winter</h3>
+      <p>Shorter daylight hours and colder conditions across many temperate and high-latitude regions.</p>
+      <div class="period">Approximately 21 December – 20 March</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Hemisphere comparison</div>
+  <div class="info-box">
+    <strong>Opposite seasonal cycles</strong>
+    <div class="event-row">
+      <span>Northern Hemisphere</span>
+      <strong id="northCurrent">Spring</strong>
+    </div>
+    <div class="event-row">
+      <span>Southern Hemisphere</span>
+      <strong id="southCurrent">Autumn</strong>
+    </div>
+    <p>
+      The two hemispheres experience opposite astronomical seasons because Earth's axial tilt changes the distribution of incoming sunlight throughout its orbit.
+    </p>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Astronomical events</div>
+
+  <div class="event-row"><span>March equinox</span><strong id="marchEvent"></strong></div>
+  <div class="event-row"><span>June solstice</span><strong id="juneEvent"></strong></div>
+  <div class="event-row"><span>September equinox</span><strong id="septemberEvent"></strong></div>
+  <div class="event-row"><span>December solstice</span><strong id="decemberEvent"></strong></div>
+
+  <div style="height:12px"></div>
+  <div class="info-box">
+    <strong id="nextEventTitle">Next astronomical event</strong>
+    <div id="nextEventText">Calculating...</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Scientific interpretation</div>
+  <div class="info-box">
+    <strong>Planetary revolution</strong><br>
+    Each planet revolves around the Sun at a different average orbital speed. Inner planets complete their orbits faster than outer planets.
+    <br><br>
+    <strong>Planetary rotation</strong><br>
+    Rotation describes a planet spinning around its own axis. Revolution describes its orbital movement around the Sun.
+    <br><br>
+    <strong>Earth's seasons</strong><br>
+    Seasons are primarily caused by Earth's 23.44° axial tilt, rather than changes in its distance from the Sun.
+    <br><br>
+    <strong>Planetary classification</strong><br>
+    Mercury, Venus, Earth and Mars are terrestrial planets. Jupiter and Saturn are gas giants. Uranus and Neptune are ice giants.
+  </div>
+</div>
+
+<p class="small-note">
+  Note: Planetary orbital positions are illustrative and use simplified orbital periods and reference phases. They are not an ephemeris or a precision astronomical prediction. The seasonal calendar uses approximate astronomical boundary dates. Tropical climates may instead be characterised by wet and dry seasons.
+</p>
+
+</div>
+
+<div class="footer-note">
+  <strong>SILKYSINGZ GEOAI</strong><br>
+  Produced by Ansu Singhateh • Research and educational use
+</div>
+</section>
+
+</div>
+
+
+<script>
+/* ======================================================
+   SILKYSINGZ GEOAI
+   SOLAR SYSTEM AND GLOBAL SEASONS
+====================================================== */
+
+const $ = id => document.getElementById(id);
+
+const NS = "http://www.w3.org/2000/svg";
+
+const SEASONS = {
+  spring:{name:"Spring",icon:"🌱",color:"#50d69a"},
+  summer:{name:"Summer",icon:"☀",color:"#ffdb55"},
+  autumn:{name:"Autumn",icon:"🍂",color:"#ed9953"},
+  winter:{name:"Winter",icon:"❄",color:"#55aaff"}
+};
+
+const LOCATIONS = {
+  world:{
+    name:"Global overview",
+    details:"Worldwide seasonal comparison.",
+    hemisphere:"north",latitude:null
+  },
+  gambia:{
+    name:"The Gambia",
+    details:"13.45° N | Northern Hemisphere",
+    hemisphere:"north",latitude:13.45
+  },
+  london:{
+    name:"London, United Kingdom",
+    details:"51.51° N | Northern Hemisphere",
+    hemisphere:"north",latitude:51.51
+  },
+  newyork:{
+    name:"New York, United States",
+    details:"40.71° N | Northern Hemisphere",
+    hemisphere:"north",latitude:40.71
+  },
+  tokyo:{
+    name:"Tokyo, Japan",
+    details:"35.68° N | Northern Hemisphere",
+    hemisphere:"north",latitude:35.68
+  },
+  cairo:{
+    name:"Cairo, Egypt",
+    details:"30.04° N | Northern Hemisphere",
+    hemisphere:"north",latitude:30.04
+  },
+  sydney:{
+    name:"Sydney, Australia",
+    details:"33.87° S | Southern Hemisphere",
+    hemisphere:"south",latitude:-33.87
+  },
+  capetown:{
+    name:"Cape Town, South Africa",
+    details:"33.92° S | Southern Hemisphere",
+    hemisphere:"south",latitude:-33.92
+  },
+  buenosaires:{
+    name:"Buenos Aires, Argentina",
+    details:"34.60° S | Southern Hemisphere",
+    hemisphere:"south",latitude:-34.60
+  },
+  singapore:{
+    name:"Singapore",
+    details:"1.35° N | Near the Equator",
+    hemisphere:"north",latitude:1.35
+  }
+};
+
+/*
+  Orbital periods are approximate sidereal periods.
+  Distances and visual sizes are intentionally exaggerated.
+  Reference phases are illustrative, not actual ephemerides.
+*/
+
+const PLANETS = [
+  {
+    id:"mercury",name:"Mercury",period:87.969,
+    orbit:43,size:3.5,color:"#a9a39b",
+    gradient:"mercuryGradient",type:"Terrestrial planet",
+    distance:"0.39 AU",rotation:"58.6 days",phase:1.2
+  },
+  {
+    id:"venus",name:"Venus",period:224.701,
+    orbit:72,size:5,color:"#d9a65f",
+    gradient:"venusGradient",type:"Terrestrial planet",
+    distance:"0.72 AU",rotation:"243 days",phase:3.1
+  },
+  {
+    id:"earth",name:"Earth",period:365.256,
+    orbit:103,size:6,color:"#36a9ff",
+    gradient:"earthGradient",type:"Terrestrial planet",
+    distance:"1.00 AU",rotation:"23.9 hours",phase:0
+  },
+  {
+    id:"mars",name:"Mars",period:686.98,
+    orbit:133,size:4.5,color:"#e16b48",
+    gradient:"marsGradient",type:"Terrestrial planet",
+    distance:"1.52 AU",rotation:"24.6 hours",phase:2.4
+  },
+  {
+    id:"jupiter",name:"Jupiter",period:4332.59,
+    orbit:181,size:13,color:"#d5a77d",
+    gradient:"jupiterGradient",type:"Gas giant",
+    distance:"5.20 AU",rotation:"9.9 hours",phase:4.4
+  },
+  {
+    id:"saturn",name:"Saturn",period:10759.2,
+    orbit:224,size:11,color:"#d6bb86",
+    gradient:"saturnGradient",type:"Gas giant",
+    distance:"9.58 AU",rotation:"10.7 hours",phase:5.2
+  },
+  {
+    id:"uranus",name:"Uranus",period:30688.5,
+    orbit:263,size:9,color:"#81d8d9",
+    gradient:"uranusGradient",type:"Ice giant",
+    distance:"19.2 AU",rotation:"17.2 hours",phase:2.9
+  },
+  {
+    id:"neptune",name:"Neptune",period:60182,
+    orbit:302,size:8,color:"#4476e9",
+    gradient:"neptuneGradient",type:"Ice giant",
+    distance:"30.1 AU",rotation:"16.1 hours",phase:5.8
+  }
+];
+
+let currentDate = new Date();
+let playing = false;
+let speed = 1;
+let lastFrame = 0;
+let dayAccumulator = 0;
+let animationFrame = null;
+
+const CX = 400;
+const CY = 325;
+
+function makeDate(y,m,d){
+  return new Date(y,m,d,12,0,0);
+}
+
+function daysInYear(y){
+  return new Date(y,1,29).getMonth()===1?366:365;
+}
+
+function getDayOfYear(date){
+  const start=makeDate(date.getFullYear(),0,1);
+  return Math.floor((date-start)/86400000)+1;
+}
+
+function formatDate(date,options={}){
+  return date.toLocaleDateString("en-GB",{
+    day:"numeric",month:"short",year:"numeric",...options
+  });
+}
+
+function inputDateValue(date){
+  const y=date.getFullYear();
+  const m=String(date.getMonth()+1).padStart(2,"0");
+  const d=String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+
+function dateFromInput(value){
+  const [y,m,d]=value.split("-").map(Number);
+  return makeDate(y,m-1,d);
+}
+
+/* =========================================
+   CREATE ORBIT PATHS
+========================================= */
+
+function svgElement(tag,attributes={}){
+  const el=document.createElementNS(NS,tag);
+  Object.entries(attributes).forEach(([key,value])=>{
+    el.setAttribute(key,value);
+  });
+  return el;
+}
+
+function createSolarSystem(){
+
+  const paths=$("orbitPaths");
+  const layer=$("planetLayer");
+
+  paths.innerHTML="";
+  layer.innerHTML="";
+
+  PLANETS.forEach(planet=>{
+
+    const orbit=svgElement("circle",{
+      cx:CX,cy:CY,r:planet.orbit,class:"orbit"
+    });
+
+    paths.appendChild(orbit);
+
+    const group=svgElement("g",{
+      id:"group-"+planet.id
+    });
+
+    /* Saturn ring behind the planet */
+
+    if(planet.id==="saturn"){
+      const back=svgElement("ellipse",{
+        cx:0,cy:0,rx:18,ry:7,
+        class:"planet-ring-back"
+      });
+      group.appendChild(back);
+    }
+
+    const circle=svgElement("circle",{
+      cx:0,cy:0,r:planet.size,
+      fill:`url(#${planet.gradient})`,
+      class:"planet"
+    });
+
+    circle.addEventListener("click",()=>{
+      selectPlanet(planet.id);
+    });
+
+    group.appendChild(circle);
+
+    /* Saturn's front ring */
+
+    if(planet.id==="saturn"){
+      const front=svgElement("path",{
+        d:"M-19 0 Q0 13 19 0",
+        class:"planet-ring"
+      });
+      group.appendChild(front);
+    }
+
+    /* Earth axial tilt */
+
+    if(planet.id==="earth"){
+      const axis=svgElement("line",{
+        x1:-4,y1:-14,x2:4,y2:14,
+        class:"earth-axis"
+      });
+      group.appendChild(axis);
+    }
+
+    const label=svgElement("text",{
+      x:0,y:planet.size+15,
+      class:"planet-label"
+    });
+    label.textContent=planet.name;
+    group.appendChild(label);
+
+    const info=svgElement("text",{
+      x:0,y:planet.size+26,
+      class:"planet-info-label"
+    });
+    info.textContent=planet.distance;
+    group.appendChild(info);
+
+    layer.appendChild(group);
+  });
+
+  createPlanetCards();
+}
+
+/* =========================================
+   PLANETARY POSITION CALCULATIONS
+========================================= */
+
+function daysSinceEpoch(date){
+  const epoch=makeDate(2000,0,1);
+  return (date-epoch)/86400000;
+}
+
+function planetAngle(planet,date){
+
+  /*
+    Earth's orbital position is tied to the
+    seasonal calendar. March equinox is at
+    the right side of the schematic orbit.
+  */
+
+  if(planet.id==="earth"){
+    const year=date.getFullYear();
+    const day=getDayOfYear(date);
+    const march=getDayOfYear(makeDate(year,2,20));
+    return -Math.PI*2*(day-march)/daysInYear(year);
+  }
+
+  const elapsed=daysSinceEpoch(date);
+
+  return planet.phase+
+    (elapsed/planet.period)*Math.PI*2;
+}
+
+function updateSolarSystem(){
+
+  PLANETS.forEach(planet=>{
+
+    const angle=planetAngle(planet,currentDate);
+
+    const x=CX+planet.orbit*Math.cos(angle);
+    const y=CY+planet.orbit*Math.sin(angle);
+
+    const group=$("group-"+planet.id);
+
+    if(group){
+      group.setAttribute("transform",`translate(${x} ${y})`);
+    }
+  });
+}
+
+/* =========================================
+   PLANET INFORMATION CARDS
+========================================= */
+
+function createPlanetCards(){
+
+  const container=$("planetCards");
+  container.innerHTML="";
+
+  PLANETS.forEach(planet=>{
+
+    const card=document.createElement("div");
+    card.className="planet-card";
+    card.id="card-"+planet.id;
+
+    const dot=document.createElement("div");
+    dot.className="planet-dot";
+    dot.style.background=planet.color;
+
+    const info=document.createElement("div");
+
+    const title=document.createElement("h3");
+    title.textContent=planet.name;
+
+    const description=document.createElement("p");
+    description.textContent=
+      `${planet.type} • Orbital period: ${planet.period.toLocaleString("en-US")} days`;
+
+    info.append(title,description);
+
+    const distance=document.createElement("strong");
+    distance.textContent=planet.distance;
+
+    card.append(dot,info,distance);
+
+    card.addEventListener("click",()=>{
+      selectPlanet(planet.id);
+    });
+
+    container.appendChild(card);
+  });
+}
+
+function selectPlanet(id){
+
+  PLANETS.forEach(planet=>{
+    const card=$("card-"+planet.id);
+    if(card){
+      card.classList.toggle("active",planet.id===id);
+    }
+  });
+}
+
+/* =========================================
+   SEASON CALCULATIONS
+========================================= */
+
+function seasonForNorthern(date){
+
+  const y=date.getFullYear();
+
+  const spring=makeDate(y,2,20);
+  const summer=makeDate(y,5,21);
+  const autumn=makeDate(y,8,22);
+  const winter=makeDate(y,11,21);
+
+  if(date>=spring&&date<summer)return "spring";
+  if(date>=summer&&date<autumn)return "summer";
+  if(date>=autumn&&date<winter)return "autumn";
+
+  return "winter";
+}
+
+function oppositeSeason(season){
+  return {
+    spring:"autumn",
+    summer:"winter",
+    autumn:"spring",
+    winter:"summer"
+  }[season];
+}
+
+function seasonForHemisphere(date,hemisphere){
+
+  const north=seasonForNorthern(date);
+
+  return hemisphere==="south"
+    ?oppositeSeason(north):north;
+}
+
+function seasonProgress(date,hemisphere){
+
+  const season=seasonForHemisphere(date,hemisphere);
+  const y=date.getFullYear();
+
+  const boundaries={
+    spring:[makeDate(y,2,20),makeDate(y,5,21)],
+    summer:[makeDate(y,5,21),makeDate(y,8,22)],
+    autumn:[makeDate(y,8,22),makeDate(y,11,21)],
+    winter:[makeDate(y,11,21),makeDate(y+1,2,20)]
+  };
+
+  let [start,end]=boundaries[season];
+
+  if(season==="winter"&&date<start){
+    start=makeDate(y-1,11,21);
+  }
+
+  return Math.max(0,Math.min(100,
+    (date-start)/(end-start)*100
+  ));
+}
+
+/* =========================================
+   DAYLIGHT INDICATOR
+========================================= */
+
+function getDaylight(date,latitude){
+
+  if(latitude===null)return "Seasonal cycle";
+
+  if(Math.abs(latitude)<5)return "Near equal";
+
+  const day=getDayOfYear(date);
+
+  const declination=23.44*Math.sin(
+    2*Math.PI*(day-80)/365.2422
+  );
+
+  const signedDeclination=
+    latitude>=0?declination:-declination;
+
+  if(Math.abs(signedDeclination)<1.5)return "Near equal";
+
+  return signedDeclination>0
+    ?"Longer days":"Shorter days";
+}
+
+/* =========================================
+   DATE CONTROLS
+========================================= */
+
+function setDate(date){
+
+  currentDate=new Date(date);
+  currentDate.setHours(12,0,0,0);
+
+  updateAll();
+}
+
+function updateDateControls(){
+
+  const day=getDayOfYear(currentDate);
+  const total=daysInYear(currentDate.getFullYear());
+
+  $("dateInput").value=inputDateValue(currentDate);
+  $("daySlider").max=total;
+  $("daySlider").value=day;
+
+  $("dateLabel").textContent=formatDate(currentDate,{
+    month:"long"
+  });
+
+  $("dayLabel").textContent=`${day} / ${total}`;
+}
+
+$("dateInput").addEventListener("change",()=>{
+  if($("dateInput").value){
+    setDate(dateFromInput($("dateInput").value));
+  }
+});
+
+$("daySlider").addEventListener("input",()=>{
+  setDate(makeDate(
+    currentDate.getFullYear(),0,Number($("daySlider").value)
+  ));
+});
+
+$("hemisphereSelect").addEventListener("change",updateAll);
+
+$("locationSelect").addEventListener("change",()=>{
+
+  const key=$("locationSelect").value;
+  const location=LOCATIONS[key];
+
+  $("locationName").textContent=location.name;
+  $("locationDetails").textContent=location.details;
+
+  if(key!=="world"){
+    $("hemisphereSelect").value=location.hemisphere;
+  }
+
+  updateAll();
+});
+
+/* =========================================
+   SPEED CONTROL
+========================================= */
+
+$("speedSlider").addEventListener("input",()=>{
+  speed=Number($("speedSlider").value);
+
+  $("speedLabel").textContent=
+    `${speed} day${speed===1?"":"s"} / second`;
+});
+
+/* =========================================
+   SEASON NAVIGATION
+========================================= */
+
+document.querySelectorAll("[data-date]").forEach(button=>{
+
+  button.addEventListener("click",()=>{
+
+    const y=currentDate.getFullYear();
+
+    const dates={
+      spring:makeDate(y,2,20),
+      summer:makeDate(y,5,21),
+      autumn:makeDate(y,8,22),
+      winter:makeDate(y,11,21)
+    };
+
+    pause();
+    setDate(dates[button.dataset.date]);
+  });
+});
+
+/* =========================================
+   ANIMATION ENGINE
+========================================= */
+
+function play(){
+
+  if(playing)return;
+
+  playing=true;
+  lastFrame=0;
+  dayAccumulator=0;
+
+  $("playBtn").textContent="▶ Playing";
+  $("playBtn").classList.add("primary");
+
+  animationFrame=requestAnimationFrame(animate);
+}
+
+function pause(){
+
+  playing=false;
+
+  if(animationFrame!==null){
+    cancelAnimationFrame(animationFrame);
+    animationFrame=null;
+  }
+
+  $("playBtn").textContent="▶ Play";
+  $("playBtn").classList.remove("primary");
+}
+
+function animate(timestamp){
+
+  if(!playing)return;
+
+  if(!lastFrame)lastFrame=timestamp;
+
+  const elapsed=Math.min((timestamp-lastFrame)/1000,.1);
+  lastFrame=timestamp;
+
+  dayAccumulator+=elapsed*speed;
+
+  if(dayAccumulator>=1){
+
+    const days=Math.floor(dayAccumulator);
+    dayAccumulator-=days;
+
+    const next=new Date(currentDate);
+    next.setDate(next.getDate()+days);
+
+    setDate(next);
+  }
+
+  animationFrame=requestAnimationFrame(animate);
+}
+
+$("playBtn").addEventListener("click",play);
+$("pauseBtn").addEventListener("click",pause);
+
+$("resetBtn").addEventListener("click",()=>{
+  pause();
+  setDate(new Date());
+});
+
+/* =========================================
+   ASTRONOMICAL EVENTS
+========================================= */
+
+const EVENTS=[
+  {name:"March equinox",month:2,day:20},
+  {name:"June solstice",month:5,day:21},
+  {name:"September equinox",month:8,day:22},
+  {name:"December solstice",month:11,day:21}
+];
+
+function updateEvents(){
+
+  const y=currentDate.getFullYear();
+
+  const eventDates=EVENTS.map(event=>({
+    ...event,date:makeDate(y,event.month,event.day)
+  }));
+
+  $("marchEvent").textContent=formatDate(eventDates[0].date);
+  $("juneEvent").textContent=formatDate(eventDates[1].date);
+  $("septemberEvent").textContent=formatDate(eventDates[2].date);
+  $("decemberEvent").textContent=formatDate(eventDates[3].date);
+
+  const upcoming=[
+    ...eventDates,
+    ...EVENTS.map(event=>({
+      ...event,
+      date:makeDate(y+1,event.month,event.day)
+    }))
+  ].sort((a,b)=>a.date-b.date);
+
+  const next=upcoming.find(e=>e.date>currentDate);
+
+  const days=Math.ceil((next.date-currentDate)/86400000);
+
+  $("nextEventTitle").textContent=
+    "Next event: "+next.name;
+
+  $("nextEventText").textContent=
+    `${formatDate(next.date,{month:"long"})} • Approximately ${days} days remaining.`;
+}
+
+/* =========================================
+   COMPLETE DASHBOARD REFRESH
+========================================= */
+
+function updateAll(){
+
+  const hemisphere=$("hemisphereSelect").value;
+  const location=LOCATIONS[$("locationSelect").value];
+
+  const north=seasonForHemisphere(currentDate,"north");
+  const south=seasonForHemisphere(currentDate,"south");
+
+  const active=hemisphere==="south"?south:north;
+  const season=SEASONS[active];
+
+  const day=getDayOfYear(currentDate);
+  const progress=seasonProgress(currentDate,hemisphere);
+
+  updateDateControls();
+  updateSolarSystem();
+
+  /* Centre panel */
+
+  $("hemisphereLabel").textContent=
+    hemisphere==="north"
+      ?"NORTHERN HEMISPHERE"
+      :"SOUTHERN HEMISPHERE";
+
+  $("mainSeason").textContent=season.name;
+  $("mainSeason").style.color=season.color;
+  $("seasonSymbol").textContent=season.icon;
+
+  $("centreDate").textContent=formatDate(currentDate);
+  $("centreDay").textContent=day;
+
+  $("progressLabel").textContent=progress.toFixed(1)+"%";
+  $("seasonProgress").style.width=progress+"%";
+  $("seasonProgress").style.background=season.color;
+
+  /* Hemisphere comparison */
+
+  $("northCurrent").textContent=
+    SEASONS[north].name+" "+SEASONS[north].icon;
+
+  $("southCurrent").textContent=
+    SEASONS[south].name+" "+SEASONS[south].icon;
+
+  document.querySelectorAll(".season-card").forEach(card=>{
+    card.classList.toggle(
+      "active",card.dataset.season===north
+    );
+  });
+
+  /* Events */
+
+  updateEvents();
+}
+
+/* =========================================
+   INITIALISE
+========================================= */
+
+function initialise(){
+
+  createSolarSystem();
+
+  const today=new Date();
+  today.setHours(12,0,0,0);
+
+  currentDate=today;
+
+  $("hemisphereSelect").value="north";
+  $("locationSelect").value="world";
+
+  setDate(today);
+}
+
+initialise();
+
+</script>
+</body>
+</html>
